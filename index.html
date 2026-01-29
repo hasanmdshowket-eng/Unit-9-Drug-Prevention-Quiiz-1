@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 9 Addictive Substances</title>
+<style>
+    /* --- Theme: Health & Education (Teal & White) in Times New Roman --- */
+    :root {
+        --primary: #008080; /* Teal */
+        --primary-dark: #004d4d;
+        --accent: #FF7F50; /* Coral for alerts/timers */
+        --bg-color: #F0F8FF; /* Alice Blue */
+        --text-color: #333;
+        --white: #ffffff;
+        --font-main: 'Times New Roman', Times, serif;
+    }
+
+    body {
+        font-family: var(--font-main);
+        background-color: var(--bg-color);
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: var(--text-color);
+        overflow: hidden;
+    }
+
+    /* --- Screens --- */
+    .screen {
+        display: none;
+        height: 100%;
+        width: 100%;
+        flex-direction: column;
+        animation: fadeIn 0.8s ease-out;
+    }
+    .active { display: flex; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- 1. Login Screen --- */
+    #login-screen {
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, var(--primary) 0%, #004d4d 100%);
+        color: white;
+    }
+
+    .login-panel {
+        background: var(--white);
+        padding: 50px;
+        border-radius: 10px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        width: 450px;
+        text-align: center;
+        color: var(--text-color);
+        border-top: 5px solid var(--accent);
+    }
+
+    .icon-header { font-size: 4rem; color: var(--primary); margin-bottom: 20px; }
+    
+    input {
+        width: 100%; padding: 12px; margin: 10px 0;
+        border: 1px solid #ccc; border-radius: 4px;
+        font-family: var(--font-main); font-size: 1.1rem;
+        box-sizing: border-box; background: #f9f9f9;
+    }
+
+    /* --- 2. Exam Screen --- */
+    #top-bar {
+        background: var(--white);
+        color: var(--primary);
+        padding: 15px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #ddd;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .timer-display {
+        font-size: 1.4rem;
+        font-weight: bold;
+        display: flex;
+        gap: 20px;
+    }
+    .q-timer { color: var(--accent); }
+
+    #exam-content {
+        flex: 1;
+        display: flex;
+        padding: 30px;
+        gap: 30px;
+        background: radial-gradient(circle at center, #e0f7fa 0%, #b2ebf2 100%);
+        overflow-y: auto;
+    }
+
+    /* Left: Question Card */
+    .card-question {
+        flex: 2;
+        background: var(--white);
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        border-left: 6px solid var(--primary);
+        overflow-y: auto;
+    }
+
+    .section-badge {
+        background: var(--primary-dark);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        width: fit-content;
+        margin-bottom: 20px;
+    }
+
+    .q-text {
+        font-size: 1.6rem;
+        line-height: 1.4;
+        color: #222;
+        font-weight: bold;
+        margin-bottom: 25px;
+    }
+
+    /* Options Grid */
+    .options-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .option-btn {
+        background: #f8fcfc;
+        border: 1px solid #b2dfdb;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: left;
+        font-family: var(--font-main);
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .option-btn:hover {
+        background: #e0f2f1;
+        border-color: var(--primary);
+    }
+    
+    .option-btn.selected {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary-dark);
+    }
+    
+    .opt-letter {
+        font-weight: bold;
+        background: rgba(0,0,0,0.1);
+        width: 30px; height: 30px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 50%;
+    }
+
+    /* Right: Hint */
+    .sidebar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .hint-box {
+        background: #fff3e0; /* Pale Orange Hint */
+        border: 1px solid #ffe0b2;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    
+    .hint-header {
+        background: #ffe0b2;
+        padding: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #e65100;
+        font-family: var(--font-main);
+    }
+
+    .hint-body {
+        padding: 15px;
+        display: none;
+        font-size: 1.1rem;
+    }
+    
+    .visual-scaffold {
+        margin-top: 10px;
+        background: white;
+        border: 1px dashed #ffb74d;
+        padding: 10px;
+        text-align: center;
+    }
+
+    .btn-main {
+        background: var(--primary); color: white;
+        border: none; padding: 15px 20px;
+        font-family: var(--font-main); font-size: 1.2rem;
+        cursor: pointer; width: 100%; border-radius: 4px;
+        transition: background 0.2s;
+        margin-top: 20px;
+    }
+    .btn-main:hover { background: var(--primary-dark); }
+    .btn-main:disabled { background: #ccc; cursor: not-allowed; }
+
+    /* --- 3. Report Screen --- */
+    #report-screen {
+        padding: 40px;
+        overflow-y: auto;
+        background: #f1f8e9;
+        align-items: center;
+    }
+    
+    .report-paper {
+        background: white;
+        max-width: 800px;
+        width: 100%;
+        padding: 50px;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        border-radius: 8px;
+    }
+    
+    .report-header {
+        text-align: center;
+        border-bottom: 2px solid var(--primary);
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    
+    table.log-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        font-size: 1rem;
+    }
+    table.log-table th, table.log-table td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: left;
+    }
+    table.log-table th { background: #e0f2f1; }
+    
+    .score-badge {
+        font-size: 3rem; 
+        font-weight: bold; 
+        color: var(--primary); 
+        margin: 20px 0;
+        display: inline-block;
+        border: 3px solid var(--primary);
+        border-radius: 50%;
+        width: 120px;
+        height: 120px;
+        line-height: 120px;
+    }
+
+</style>
+</head>
+<body>
+
+<!-- 1. LOGIN -->
+<div id="login-screen" class="screen active">
+    <div class="login-panel">
+        <div class="icon-header">🏥</div>
+        <h1 style="color:var(--primary); margin:0;">Unit 9 Addictive Substances</h1>
+        <h3>Grade 7-9 Health Education</h3>
+        <p style="font-size:1rem; color:#666; margin-bottom:30px;">
+            20 Questions | 20 Minutes Total<br>
+            <i>Multiple Choice Quiz</i>
+        </p>
+        
+        <div style="text-align:left;">
+            <label>Student Name:</label>
+            <input type="text" id="studentName" placeholder="Enter Full Name">
+            <label>Student Number:</label>
+            <input type="text" id="studentNumber" placeholder="Enter ID">
+        </div>
+        
+        <button class="btn-main" onclick="startTest()" style="margin-top:20px;">Start Quiz</button>
+    </div>
+</div>
+
+<!-- 2. EXAM -->
+<div id="exam-screen" class="screen">
+    <div id="top-bar">
+        <div style="font-weight:bold; font-size:1.2rem;">UNIT 9: PREVENTION</div>
+        <div class="timer-display">
+            <span>Total: <span id="global-timer">20:00</span></span>
+            <span>Question: <span id="q-timer" class="q-timer">01:00</span></span>
+        </div>
+    </div>
+    
+    <div id="exam-content">
+        <!-- Question Card -->
+        <div class="card-question">
+            <div>
+                <div class="section-badge" id="section-badge">Question 1</div>
+                <div class="q-text" id="q-text">Loading...</div>
+                
+                <div class="options-grid" id="options-container">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+            
+            <button class="btn-main" id="next-btn" onclick="nextQuestion()">Submit Answer</button>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Hint -->
+            <div class="hint-box">
+                <div class="hint-header" onclick="toggleHint()">
+                    <span>💡 Need a Hint?</span>
+                    <span>▼</span>
+                </div>
+                <div class="hint-body" id="hint-body">
+                    <div id="hint-text"></div>
+                    <div class="visual-scaffold" id="hint-visual"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. REPORT -->
+<div id="report-screen" class="screen">
+    <div class="report-paper">
+        <div class="report-header">
+            <h1 style="color:var(--primary)">Grading Report</h1>
+            <h3 id="report-name"></h3>
+            <div class="score-badge" id="final-score">0</div>
+            <p id="grade-comment"></p>
+        </div>
+
+        <h3>Detailed Results</h3>
+        <table class="log-table">
+            <thead>
+                <tr><th>Q#</th><th>Question</th><th>Result</th></tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+        </table>
+
+        <div style="text-align:center; margin-top:30px;">
+            <button class="btn-main" onclick="downloadDoc()" style="width:auto; padding:15px 50px;">Download Report (.doc)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Configuration ---
+    // 20 Minutes (1200 seconds) total.
+    // 20 Questions = ~60 seconds per question.
+    
+    const questions = [
+        {
+            id: 1, text: "What is the meaning of 'Addictive Substance'?",
+            options: ["A medicine that cures diseases", "A food that gives energy", "A drug that makes people want to use it again and again", "A vitamin for strong bones"],
+            correct: 2,
+            hint: "Think about cravings and urges.", visual: "Drug 💉 -> Craving 😵"
+        },
+        {
+            id: 2, text: "What does 'Self-Esteem' mean?",
+            options: ["Being popular among friends", "Having a lot of money", "Feeling good about yourself and your value", "Winning every competition"],
+            correct: 2,
+            hint: "It's about how you see yourself.", visual: "Self-Love ❤️"
+        },
+        {
+            id: 3, text: "What is 'Smuggling'?",
+            options: ["Selling products in a market", "Secretly moving illegal things across a border", "Traveling to another country for vacation", "Sending letters to another country"],
+            correct: 1,
+            hint: "Moving things secretly and illegally.", visual: "📦🚫 Border"
+        },
+        {
+            id: 4, text: "What is a 'Strategy'?",
+            options: ["A type of food", "A plan to achieve a goal", "A famous person", "A place to visit"],
+            correct: 1,
+            hint: "A method to win or succeed.", visual: "Map 🗺️ -> Goal 🏁"
+        },
+        {
+            id: 5, text: "What does 'Consequence' mean?",
+            options: ["A type of sport", "A group of friends", "A school subject", "The result of an action"],
+            correct: 3,
+            hint: "Cause and Effect.", visual: "Action ➡️ Result"
+        },
+        {
+            id: 6, text: "What is the role of the family in preventing drug addiction?",
+            options: ["The family ignores problems and avoids talking", "The family provides love and support to prevent addiction", "The family encourages risky behavior", "The family only focuses on school grades"],
+            correct: 1,
+            hint: "Families should be a safe space.", visual: "🏠 Love"
+        },
+        {
+            id: 7, text: "How does the school help prevent drug addiction?",
+            options: ["Teachers provide lessons and organize prevention programs", "Teachers ignore students' problems", "Teachers only teach math and science", "Teachers encourage students to try new substances"],
+            correct: 0,
+            hint: "Education and activities.", visual: "School 🏫 + Prevention 🛡️"
+        },
+        {
+            id: 8, text: "What is the government's main strategy for drug prevention?",
+            options: ["The government allows free drug use everywhere", "The government only focuses on sports events", "The government ignores community problems", "The government uses the 'Five Fence' strategy to protect the country"],
+            correct: 3,
+            hint: "Think about protection fences.", visual: "5 Fences 🚧"
+        },
+        {
+            id: 9, text: "Why is critical thinking important in drug prevention?",
+            options: ["Critical thinking makes students memorize facts only", "Critical thinking encourages students to avoid all activities", "Critical thinking helps students solve problems and make good choices", "Critical thinking is not important for drug prevention"],
+            correct: 2,
+            hint: "Analyzing before doing.", visual: "Brain 🧠 -> Choice ✅"
+        },
+        {
+            id: 10, text: "What is the purpose of World No Tobacco Day?",
+            options: ["World No Tobacco Day is a sports competition", "World No Tobacco Day is on May 31st to encourage people to stop smoking", "World No Tobacco Day is a music festival", "World No Tobacco Day is a holiday for shopping"],
+            correct: 1,
+            hint: "May 31st.", visual: "No Smoking 🚭"
+        },
+        {
+            id: 11, text: "Match the definition: 'A drug that makes people want to use it again and again.'",
+            options: ["Self-Esteem", "Strategy", "Consequence", "Addictive Substance"],
+            correct: 3,
+            hint: "Repeated use.", visual: "🔄 Cycle"
+        },
+        {
+            id: 12, text: "Match the definition: 'Feeling good about yourself and your value.'",
+            options: ["Smuggling", "Alternative", "Perspective", "Self-Esteem"],
+            correct: 3,
+            hint: "Internal value.", visual: "Confidence 💪"
+        },
+        {
+            id: 13, text: "Match the definition: 'Secretly moving illegal things across a border.'",
+            options: ["Negotiating", "Smuggling", "Encouraging", "Optimistic"],
+            correct: 1,
+            hint: "Secret transport.", visual: "🤫📦"
+        },
+        {
+            id: 14, text: "Match the definition: 'A plan to achieve a goal.'",
+            options: ["Refusal", "Strategy", "Commiserate", "Acquire"],
+            correct: 1,
+            hint: "Planning.", visual: "Plan 📝"
+        },
+        {
+            id: 15, text: "Match the definition: 'The result of an action.'",
+            options: ["Refrain", "Sympathy", "Consequence", "Border Fence"],
+            correct: 2,
+            hint: "Result.", visual: "Effect 📉"
+        },
+        {
+            id: 16, text: "What is the main purpose of the Border Fence in the 'Five Fence' strategy?",
+            options: ["The Border Fence stops drugs from entering the country", "The Border Fence teaches students about health", "The Border Fence organizes sports events", "The Border Fence provides family counseling"],
+            correct: 0,
+            hint: "Borders of the country.", visual: "Stop Entry 🛑"
+        },
+        {
+            id: 17, text: "How can students use their free time to avoid addictive substances?",
+            options: ["Spending free time idling increases risk of addiction", "Ignoring friends is the best way to stay safe", "Only studying prevents all problems", "Engaging in sports, music, or reading helps prevent drug use"],
+            correct: 3,
+            hint: "Active hobbies.", visual: "Music 🎵 / Sport ⚽"
+        },
+        {
+            id: 18, text: "Why are the 4 Principles of Refusal important for students?",
+            options: ["The 4 Principles of Refusal encourage students to argue aggressively", "The 4 Principles of Refusal teach students to ignore their friends", "The 4 Principles of Refusal help students say 'No' politely and safely", "The 4 Principles of Refusal are only for teachers"],
+            correct: 2,
+            hint: "Saying No safely.", visual: "✋ No Thanks"
+        },
+        {
+            id: 19, text: "Why should students analyze the pros and cons before making a decision?",
+            options: ["Ignoring consequences leads to good choices", "Analyzing pros and cons helps students make better decisions", "Choosing randomly is the best way to solve problems", "Only listening to friends is important in decision-making"],
+            correct: 1,
+            hint: "Weighing options.", visual: "Scale ⚖️"
+        },
+        {
+            id: 20, text: "How does having a positive perspective benefit students?",
+            options: ["A negative perspective makes students more successful", "Ignoring problems leads to happiness", "Only thinking about yourself is the best way to be positive", "A positive perspective helps students stay cheerful and optimistic"],
+            correct: 3,
+            hint: "Optimism.", visual: "Happy Outlook 😊"
+        }
+    ];
+
+    // --- State Variables ---
+    let currentIdx = 0;
+    let globalTime = 20 * 60; // 20 minutes
+    let qTime = 60; // 60 seconds per question
+    let globalInterval, qInterval;
+    let userAnswers = [];
+    let sName = "", sNum = "";
+
+    // --- Functions ---
+    function startTest() {
+        sName = document.getElementById('studentName').value;
+        sNum = document.getElementById('studentNumber').value;
+        if(!sName || !sNum) { alert("Please enter Name and Number."); return; }
+
+        document.getElementById('login-screen').classList.remove('active');
+        document.getElementById('exam-screen').classList.add('active');
+        
+        startTimers();
+        loadQuestion(0);
+    }
+
+    function startTimers() {
+        globalInterval = setInterval(() => {
+            globalTime--;
+            updateDisplay('global-timer', globalTime);
+            if(globalTime <= 0) finishExam();
+        }, 1000);
+    }
+
+    function loadQuestion(idx) {
+        if(idx >= questions.length) { finishExam(); return; }
+        
+        currentIdx = idx;
+        const q = questions[idx];
+        
+        document.getElementById('section-badge').innerText = `Question ${idx + 1} of ${questions.length}`;
+        document.getElementById('q-text').innerText = q.text;
+        
+        // Render Options
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<div class="opt-letter">${letters[i]}</div> ${opt}`;
+            btn.onclick = () => selectOption(i, btn);
+            container.appendChild(btn);
+        });
+
+        // Reset Sidebar
+        document.getElementById('hint-body').style.display = 'none';
+        document.getElementById('hint-text').innerHTML = q.hint;
+        document.getElementById('hint-visual').innerHTML = q.visual;
+        
+        // Question Timer
+        clearInterval(qInterval);
+        qTime = 60; 
+        updateDisplay('q-timer', qTime);
+        qInterval = setInterval(() => {
+            qTime--;
+            updateDisplay('q-timer', qTime);
+            if(qTime <= 0) {
+                // Timeout logic
+                if (userAnswers[idx] === undefined) {
+                    userAnswers[idx] = null; // No answer recorded
+                }
+                nextQuestion();
+            }
+        }, 1000);
+    }
+
+    function selectOption(optionIndex, btnElement) {
+        // Clear previous
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        // Select new
+        btnElement.classList.add('selected');
+        // Store Answer
+        userAnswers[currentIdx] = optionIndex;
+    }
+
+    function nextQuestion() {
+        loadQuestion(currentIdx + 1);
+    }
+
+    function toggleHint() {
+        const body = document.getElementById('hint-body');
+        body.style.display = body.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function updateDisplay(id, seconds) {
+        if(seconds < 0) seconds = 0;
+        const m = Math.floor(seconds/60).toString().padStart(2,'0');
+        const s = (seconds%60).toString().padStart(2,'0');
+        document.getElementById(id).innerText = `${m}:${s}`;
+    }
+
+    function finishExam() {
+        clearInterval(globalInterval);
+        clearInterval(qInterval);
+        
+        document.getElementById('exam-screen').classList.remove('active');
+        document.getElementById('report-screen').classList.add('active');
+        
+        generateReport();
+    }
+
+    function generateReport() {
+        document.getElementById('report-name').innerText = `${sName} (${sNum})`;
+        
+        let score = 0;
+        const tbody = document.getElementById('log-body');
+        
+        questions.forEach((q, i) => {
+            const userAnswer = userAnswers[i];
+            const isCorrect = (userAnswer === q.correct);
+            if (isCorrect) score++;
+            
+            const status = isCorrect ? '<span style="color:green">Correct</span>' : '<span style="color:red">Incorrect</span>';
+            tbody.innerHTML += `<tr><td>${i+1}</td><td>${q.text}</td><td>${status}</td></tr>`;
+        });
+        
+        document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+        
+        const pct = (score / questions.length) * 100;
+        let comment = "";
+        if(pct >= 80) comment = "Excellent! You have a strong understanding of drug prevention strategies.";
+        else if(pct >= 60) comment = "Good job. You understand the basics but review some definitions.";
+        else comment = "Needs Improvement. Please review the Unit 9 material again.";
+        
+        document.getElementById('grade-comment').innerText = comment;
+    }
+
+    function downloadDoc() {
+        const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Report</title></head><body>`;
+        const footer = "</body></html>";
+        const content = `
+            <h1 style="font-family:'Times New Roman'; color:#008080;">Unit 9 Addictive Substances Report</h1>
+            <p><b>Name:</b> ${sName}</p>
+            <p><b>Number:</b> ${sNum}</p>
+            <hr>
+            <h2>Score: ${document.getElementById('final-score').innerText}</h2>
+            <p>${document.getElementById('grade-comment').innerText}</p>
+            <h3>Result Log</h3>
+            <table border="1" cellpadding="5" style="border-collapse:collapse; font-family:'Times New Roman'; width:100%;">
+                <tr style="background:#e0f2f1;"><th>Q#</th><th>Question</th><th>Result</th></tr>
+                ${questions.map((q, i) => {
+                    const isCorrect = userAnswers[i] === q.correct;
+                    return `<tr><td>${i+1}</td><td>${q.text}</td><td>${isCorrect ? 'Correct' : 'Incorrect'}</td></tr>`;
+                }).join('')}
+            </table>
+        `;
+        
+        const blob = new Blob(['\ufeff', header + content + footer], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Unit9_Report_${sNum}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
